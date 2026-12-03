@@ -99,7 +99,7 @@ definitions:
     
     
     //Pills amount consistency: the amount of pills to intake and the number of the corresponding compartment slots must be the same
-   	invariant inv_A_CompSize over Compartment: ( forall $c in Compartment with iton(length(time_consumption($c))) = amount(name($c)) )
+   	invariant inv_A_compSize over Compartment: ( forall $c in Compartment with iton(length(time_consumption($c))) = amount(name($c)) )
     
     
     //Pills time consistency: the time schedule of the compartment's slots must be the same of those scheduled for the medicine and there must be no interferences
@@ -112,14 +112,57 @@ definitions:
 between its intake time and the intake time of the subsequent medications 
 taken (in the next slot of the same compartment or in another compartment) must be 
 greater than or equal to the medication's minToInterferer value with the subsequent medications */
-   invariant inv_A_timeConsumption over time_consumption(Compartment): (forall $compartment in Compartment with 
+ /*   invariant inv_A_timeConsumption over time_consumption(Compartment): (forall $compartment in Compartment with 
 	(forall $c in next($compartment) with 
     	((at(time_consumption($c),drugIndex($c))!= 0n and at(time_consumption($compartment),drugIndex($compartment))!= 0n ) implies
     	(  (iton((at(time_consumption($c),drugIndex($c)) - at(time_consumption($compartment),drugIndex($compartment)))) 
 			>= (minToInterferer(name($compartment),name($c))) and $c!=$compartment) or (iton((at(time_consumption($c),nextDrugIndex($c)) - at(time_consumption($compartment),drugIndex($compartment)))) 
 			>= (minToInterferer(name($compartment),name($c))) and $c=$compartment)
 		))
-    ))
+    ))*/
+     invariant inv_A_timeConsumption over time_consumption(Compartment):
+    // Controllo già presente per le assunzioni successive
+    (forall $compartment in Compartment with
+        (forall $c in next($compartment) with
+            (
+                (at(time_consumption($c), drugIndex($c)) != 0n and
+                 at(time_consumption($compartment), drugIndex($compartment)) != 0n)
+                implies
+                (
+                    (
+                        iton(
+                            at(time_consumption($c), drugIndex($c)) -
+                            at(time_consumption($compartment), drugIndex($compartment))
+                        ) >= minToInterferer(name($compartment), name($c))
+                        and $c != $compartment
+                    )
+                    or
+                    (
+                        iton(
+                            at(time_consumption($c), nextDrugIndex($c)) -
+                            at(time_consumption($compartment), drugIndex($compartment))
+                        ) >= minToInterferer(name($compartment), name($c))
+                        and $c = $compartment
+                    )
+                )
+            )
+        )
+    )
+    and
+    // Controllo aggiuntivo per le assunzioni simultanee
+    (forall $compartmentinv in Compartment with
+        (forall $cinv in Compartment with
+            (
+                $cinv != $compartmentinv and
+                at(time_consumption($compartmentinv), drugIndex($compartmentinv)) != 0n and
+                at(time_consumption($cinv), drugIndex($cinv)) != 0n and
+                at(time_consumption($cinv), drugIndex($cinv)) =
+                    at(time_consumption($compartmentinv), drugIndex($compartmentinv))
+            )
+            implies
+            minToInterferer(name($compartmentinv), name($cinv)) = 0n
+        )
+    )
 	//*************************************************
 	// MAIN Rule
 	//*************************************************	
