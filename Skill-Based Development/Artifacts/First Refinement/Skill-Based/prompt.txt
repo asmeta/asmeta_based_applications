@@ -1,0 +1,8 @@
+[$asmeta-specification](/Users/andrea/.codex/skills/asmeta-specification/SKILL.md) Consider the attached requirement document for the Lading Gear System. 
+Model one landing set at an abstract level with ASMETA by 
+considering the doors and the gears and how their status 
+changes, electro-valves and cylinders, representing their 
+relationship with door and gear operation.
+If the requirement document contains scenarios which could be applied 
+to the limited subset of the system you are modeling, generate 
+AVALLA scenarios for them.

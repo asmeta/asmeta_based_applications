@@ -1,0 +1,25 @@
+---
+name: asmeta-specification
+description: Synthesize or revise executable ASMETA/AsmetaL specifications from natural-language system requirements, and validate their syntax and behavior using available ASMETA tools.
+---
+
+# ASMETA specification synthesis
+
+Produce an AsmetaL model whose observable transitions reflect the supplied requirements. Treat correctness as an evidence-backed goal, not a guarantee: natural language may be incomplete, and finite simulation cannot establish universal compliance.
+
+## Model the requirements
+
+1. Inspect the requirements, existing models, project instructions, simulator and imported libraries. Use the [AsmetaL reference](https://asmeta.github.io/asmetadocs/reference-guide/) and relevant [official examples](https://github.com/asmeta/asmeta/tree/master/asm_examples) to resolve syntax and tool-version questions; prefer the actual installed tool and project conventions when versions differ.
+2. Identify system boundary, domains, monitored inputs, controlled state and outputs, initial state, transitions, timing and atomicity, constraints, and expected behavior when guards fail. Map each requirement to model elements and independently expected observations. Preserve unspecified behavior rather than inventing restrictions; identify consequential ambiguity, contradictions, or missing initialization. Ask targeted questions when the choice materially changes behavior and cannot be inferred. Otherwise document assumptions and proceed.
+3. Implement a complete `.asm` model and required local imports. The ASMETA StandardLibrary must be supplied by the user within the project directory: locate and reference that copy using the project’s import conventions. Never generate, recreate, download, replace, or modify StandardLibrary. If it is missing or cannot be resolved, ask the user to provide or identify it, continue independent modeling work, and report any validation blocked by its absence. Match names and intended abstraction; distinguish monitored, controlled, static and derived functions. Initialize required controlled locations explicitly. Represent each transition at the intended granularity. For parallel rules, guards and right-hand sides read the pre-state and updates combine; prevent conflicting updates to the same location. Use sequential composition only when the requirements actually require intermediate-state effects. Account for nondeterminism, undefined values, boundaries, and enabled and disabled cases. Do not silently turn an environmental assumption into a system guarantee.
+4. Check the completed model against every requirement and assumption, including what happens over successive steps. Create representative positive, negative, boundary, competing-event, initialization and multi-step scenarios as applicable. Derive expected results from the requirements before inspecting the model output; trace each requirement to checks, noting uncovered cases. Include invariants or temporal properties only when justified and supported by available tools.
+
+## Provided execution examples
+
+When the textual requirements include execution examples, produce one `.avalla` scenario per example, faithfully capturing its initial conditions, input sequence, steps and stated expected observations. Retain a mapping from each example to its scenario. Read [Avalla validation guidance](references/avalla.md), locate `AsmetaV.jar` in the project or at a user-provided path, and validate every generated scenario against the delivered model. Diagnose failures against the original text and fix the faulty scenario or model, then rerun the full scenario set and affected simulation checks. Never change an expected result simply to make a test pass. If a contradiction or ambiguity prevents deciding which artifact is wrong, explain the conflict and ask the user; preserve the evidence and do not claim a pass. If the validator or a dependency is unavailable, still generate the scenarios and report which validation could not run.
+
+## Validate and deliver
+
+Read [simulation guidance](references/validation.md) before validation. Locate `AsmetaS.jar` in the project or use a user-provided path, and run bounded simulations whenever possible. Diagnose and fix parser, import, type, initialization, runtime and behavioral errors; rerun affected checks after changes. Compare actual traces and monitored inputs with the independently derived expectations. If a separate parser or model checker is available and appropriate, use it for additional evidence without claiming it was run if it was not.
+
+Deliver the requested specification and any useful reproducible scenarios in the requested location. Explain material assumptions and traceability, checks actually run and their outcomes, and any untested or unresolved behavior. Distinguish parsing, sampled simulations, and exhaustive verification; do not claim a model is universally correct or syntax-validated without evidence. If the simulator, Java, imports, or inputs are unavailable or execution is blocked, still provide the best model possible and explicitly identify the missing validation and how to reproduce it.
