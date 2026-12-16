@@ -4,9 +4,9 @@
 
 asm LGS_3L
 
-import StandardLibrary
-import CTLLibrary
-import LTLLibrary
+import ../../../STDL/StandardLibrary
+import ../../../STDL/CTLLibrary
+import ../../../STDL/LTLLibrary
 
 signature:
 	enum domain LandingSet = {FRONT | LEFT | RIGHT}

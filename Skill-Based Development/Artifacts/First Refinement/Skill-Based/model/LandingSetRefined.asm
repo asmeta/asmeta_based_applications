@@ -1,5 +1,5 @@
 asm LandingSetRefined
-import ../StandardLibrary
+import ../../../STDL/StandardLibrary
 signature:
  enum domain Handle = {UP | DOWN}
  enum domain Door = {CLOSED | OPENING | OPEN | CLOSING}

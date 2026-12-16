@@ -1,5 +1,5 @@
 scenario retraction
-load LandingSetRefined.asm
+load ../model/LandingSetRefined.asm
 set handle := UP;
 set onGround := false;
 check door = CLOSED and gear = EXTENDED;
