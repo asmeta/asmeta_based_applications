@@ -1,41 +1,40 @@
-scenario outgoing
-load ThreeLandingSets.asm
-set handle := UP;
-set onGround(FRONT) := false;
-set onGround(LEFT) := false;
-set onGround(RIGHT) := false;
+scenario retraction
+load LandingPlant.asm
+set generalOrder := true;
+set switchClosed := true;
+set openOrder := true;
+set closeOrder := false;
+set extendOrder := false;
+set retractOrder := false;
+check door(FRONT) = CLOSED;
 step
+check door(FRONT) = OPENING;
 step
+check door(FRONT) = OPEN and door(LEFT) = OPEN and door(RIGHT) = OPEN;
+set retractOrder := true;
 step
-step
-step
-step
-step
-step
-step
-step
-step
-step
+check gear(FRONT) = RETRACTING;
 step
 check gear(FRONT) = RETRACTED and gear(LEFT) = RETRACTED and gear(RIGHT) = RETRACTED;
-set handle := DOWN;
-step
-check generalEV = true;
-step
-check openEV = true;
-step
-step
-step
-check extendEV = true;
-step
-step
-check gear(FRONT) = EXTENDED and gear(LEFT) = EXTENDED and gear(RIGHT) = EXTENDED;
-step
-step
-check closeEV = true;
+set retractOrder := false;
+set openOrder := false;
+set closeOrder := true;
 step
 step
 check door(FRONT) = CLOSED and door(LEFT) = CLOSED and door(RIGHT) = CLOSED;
+set closeOrder := false;
+set openOrder := true;
 step
 step
-check generalEV = false;
+check door(FRONT) = OPEN and door(LEFT) = OPEN and door(RIGHT) = OPEN;
+set extendOrder := true;
+step
+check gear(FRONT) = EXTENDING;
+step
+check gear(FRONT) = EXTENDED and gear(LEFT) = EXTENDED and gear(RIGHT) = EXTENDED;
+set extendOrder := false;
+set openOrder := false;
+set closeOrder := true;
+step
+step
+check door(FRONT) = CLOSED and door(LEFT) = CLOSED and door(RIGHT) = CLOSED;

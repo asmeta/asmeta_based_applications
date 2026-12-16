@@ -1,37 +1,11 @@
-# Three Landing Sets
+# Landing plant refinement
 
-This ASMETA model refines the earlier landing-set models to represent the front, left and right landing sets described in *The Landing Gear System Case Study* by Boniol and Wiels. It covers nominal door and gear operation, the associated cylinders, and shared electro-valves.
+`LandingPlant.asm` refines the existing single-set state vocabulary into FRONT, LEFT and RIGHT. Its boundary is the nominal hydraulic plant; valve electrical orders and the analog switch state are environmental inputs. One general valve and four shared maneuvering valves produce Boolean pressure. Each cylinder's abstract position is the corresponding door/gear state. The three sensor channels report identical fault-free physical values; shock absorber state is external. All doors start closed and all gears extended.
 
-## Files
+One step is an abstract transition, not a duration. Applied pressure advances a cylinder through an intermediate state to its endpoint; loss of pressure holds the state, and opposite pressure reverses it. Simultaneous opposite pressures hold the affected cylinder as an explicit abstraction of unspecified behavior. The model does not represent displacement within an intermediate state, separate unlocking and locking, hydraulic pressure transients, different cylinder speeds, gravity, failures, sensor channel faults, voting, timing, or the controller. An open door is represented as remaining open when pressure is removed; the source only specifies that pressure maintains it open and does not specify the subsequent trajectory. Thus this model cannot establish the timing requirements or the controller safety properties R1–R8, nor the 20-second switch behavior.
 
-- `ThreeLandingSets.asm` — specification, importing `../StandardLibrary.asm`.
-- `retraction.avalla` — retracts the initially extended gears with all shock absorbers relaxed.
-- `outgoing.avalla` — first retracts the gears, then extends them.
-- `reversal.avalla` — reverses an outgoing sequence while the doors are closing.
+Traceability: sections 2.2–2.3 correspond to LandingSet, shared valve orders and triplicated derived sensors; section 3.2 to pressure and valve functions (steady-state only); section 3.3 to cylinder rules and endpoint sensors; section 4.1 sequences are exercised by external valve orders in the scenarios, not implemented as a controller.
 
-## Model
+Scenarios: `retraction.avalla` covers the physical part of section 4.1 retraction; `outgoing.avalla` first establishes the required retracted initial state and then covers outgoing; `interruption.avalla` covers the stop and reversal portions of figure 13 at abstract granularity. These do not assert absolute times. Figure 13/text gives 0.4 seconds for unlocking the extended front gear, while the section 3.3 duration table gives 0.8 seconds; the model cannot settle this inconsistency. The specific example of a counter-order during door closing is not yet encoded. Section 4.1's shock-absorber interlock is a controller responsibility and is not tested by these plant scenarios.
 
-Each landing set has a door and a gear. Their cylinder states are derived directly from the corresponding door and gear states. The general, door-opening, door-closing, gear-extension and gear-retraction electro-valves are shared by all three sets and are derived from the current phase and inputs.
-
-The monitored inputs are `handle` (`UP` or `DOWN`) and `onGround` for each landing set. Retraction is enabled only when `onGround` is false for all three sets. Initially, all doors are closed, all gears are extended and the controller is idle. Monitored inputs must be supplied by the environment.
-
-A normal maneuver starts the general valve, opens the doors, moves the gears, closes the doors and stops the general valve. A change of handle can redirect the sequence; the reversal scenario exercises a change during door closure.
-
-## Assumptions and limits
-
-- The three doors and gears move in lockstep. Sequence guards inspect the front set; this relies on the lockstep assumption and does not model independent delays or failures.
-- Motion takes discrete model steps; a step has no specified duration. Hydraulic pressure dynamics, cylinder travel and locking times, and the timing constraints in the case study are not modeled.
-- Cylinder states mirror door and gear states; they are not independent physical models. Failures, health monitoring, emergency operation and the timed front-gear example in Figure 13 are outside this model.
-- The scenarios cover selected executions. Passing them does not establish correctness for all input sequences.
-
-## Run the scenarios
-
-From the project root, with Java and the provided `AsmetaV.jar` and `StandardLibrary.asm` available:
-
-```sh
-java -jar AsmetaV.jar 'Third Refinement/retraction.avalla'
-java -jar AsmetaV.jar 'Third Refinement/outgoing.avalla'
-java -jar AsmetaV.jar 'Third Refinement/reversal.avalla'
-```
-
-Each scenario should report successful checks and `validation terminated without errors`. All three passed when originally generated. The model was also parsed by AsmetaS; a separate interactive simulation was not completed because monitored inputs were not supplied.
+Run from the project root: `java -jar AsmetaV.jar 'Third Refinement/retraction.avalla'`, likewise for outgoing and interruption. All three ran with checks passing. These are sampled executions, not exhaustive verification. AsmetaS parsed the model, but its standalone run did not complete because no interactive monitored inputs were provided; the AsmetaV executions exercise the same model with inputs.

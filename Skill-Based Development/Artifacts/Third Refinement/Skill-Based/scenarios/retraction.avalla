@@ -1,28 +1,24 @@
 scenario retraction
-load ThreeLandingSets.asm
-set handle := UP;
-set onGround(FRONT) := false;
-set onGround(LEFT) := false;
-set onGround(RIGHT) := false;
-check gear(FRONT) = EXTENDED;
+load LandingPlant.asm
+set generalOrder := true;
+set switchClosed := true;
+set openOrder := true;
+set closeOrder := false;
+set extendOrder := false;
+set retractOrder := false;
+check door(FRONT) = CLOSED;
 step
-check generalEV = true;
-step
-check openEV = true;
-step
+check door(FRONT) = OPENING;
 step
 check door(FRONT) = OPEN and door(LEFT) = OPEN and door(RIGHT) = OPEN;
+set retractOrder := true;
 step
-check retractEV = true;
-step
+check gear(FRONT) = RETRACTING;
 step
 check gear(FRONT) = RETRACTED and gear(LEFT) = RETRACTED and gear(RIGHT) = RETRACTED;
-step
-step
-check closeEV = true;
+set retractOrder := false;
+set openOrder := false;
+set closeOrder := true;
 step
 step
 check door(FRONT) = CLOSED and door(LEFT) = CLOSED and door(RIGHT) = CLOSED;
-step
-step
-check generalEV = false;
