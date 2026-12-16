@@ -1,0 +1,28 @@
+scenario retraction
+load ThreeLandingSets.asm
+set handle := UP;
+set onGround(FRONT) := false;
+set onGround(LEFT) := false;
+set onGround(RIGHT) := false;
+check gear(FRONT) = EXTENDED;
+step
+check generalEV = true;
+step
+check openEV = true;
+step
+step
+check door(FRONT) = OPEN and door(LEFT) = OPEN and door(RIGHT) = OPEN;
+step
+check retractEV = true;
+step
+step
+check gear(FRONT) = RETRACTED and gear(LEFT) = RETRACTED and gear(RIGHT) = RETRACTED;
+step
+step
+check closeEV = true;
+step
+step
+check door(FRONT) = CLOSED and door(LEFT) = CLOSED and door(RIGHT) = CLOSED;
+step
+step
+check generalEV = false;

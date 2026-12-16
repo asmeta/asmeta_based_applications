@@ -1,0 +1,41 @@
+scenario outgoing
+load ThreeLandingSets.asm
+set handle := UP;
+set onGround(FRONT) := false;
+set onGround(LEFT) := false;
+set onGround(RIGHT) := false;
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+check gear(FRONT) = RETRACTED and gear(LEFT) = RETRACTED and gear(RIGHT) = RETRACTED;
+set handle := DOWN;
+step
+check generalEV = true;
+step
+check openEV = true;
+step
+step
+step
+check extendEV = true;
+step
+step
+check gear(FRONT) = EXTENDED and gear(LEFT) = EXTENDED and gear(RIGHT) = EXTENDED;
+step
+step
+check closeEV = true;
+step
+step
+check door(FRONT) = CLOSED and door(LEFT) = CLOSED and door(RIGHT) = CLOSED;
+step
+step
+check generalEV = false;
