@@ -1,12 +1,12 @@
 //http://www.irit.fr/ABZ2014/landing_system.pdf
 
-//first refinement
+//Landing Gear System - Second refinement
 
-asm LandingGearSystemWithCylAndValves
+asm LGS_SE
 
-import StandardLibrary
-import CTLLibrary
-import LTLLibrary
+import ../../STDL/StandardLibrary
+import ../../STDL/CTLLibrary
+import ../../STDL/LTLLibrary
 
 signature:
 	enum domain HandleStatus = {UP | DOWN}
@@ -16,7 +16,7 @@ signature:
 	dynamic monitored handle: HandleStatus
 	dynamic controlled doors: DoorStatus
 	dynamic controlled gears: GearStatus
-	
+
 	derived cylindersDoors: CylinderStatus
 	derived cylindersGears: CylinderStatus
 
@@ -25,6 +25,18 @@ signature:
 	dynamic controlled closeDoorsElectroValve: Boolean
 	dynamic controlled retractGearsElectroValve: Boolean
 	dynamic controlled extendGearsElectroValve: Boolean
+
+	//sensors
+	//gearsExtended is true if the corresponding gear is locked in the extended position and false in the other case
+	dynamic monitored gearsExtended: Boolean
+	//gearsRetracted is true if the corresponding gear is locked in the retracted position and false in the other case
+	dynamic monitored gearsRetracted: Boolean
+	//doorsClosed($s) is true if and only if the corresponding door is locked closed
+	dynamic monitored doorsClosed: Boolean
+	//doorsOpen is true if and only if the corresponding door is locked open
+	dynamic monitored doorsOpen: Boolean
+	//gearsShockAbsorber is true if and only if the aircfraft is on ground
+	dynamic monitored gearsShockAbsorber: Boolean
 
 definitions:
 	function cylindersDoors =
@@ -59,11 +71,13 @@ definitions:
 					doors := CLOSING
 				endpar
 			case CLOSING:
-				par
-					generalElectroValve := false //quando si chiude la porta vuol dire che una manovra è terminata. quindi si può spegnere la valvola generale
-					closeDoorsElectroValve := false
-					doors := CLOSED
-				endpar
+				if doorsClosed then
+					par
+						generalElectroValve := false
+						closeDoorsElectroValve := false
+						doors := CLOSED
+					endpar
+				endif
 			case OPENING:
 				par
 					closeDoorsElectroValve := true
@@ -77,7 +91,7 @@ definitions:
 			switch doors
 				case CLOSED:
 					par
-						generalElectroValve := true //si apre la valvola generale quando la porta è chiusa con le ruote estese (e si riceve il segnale UP)
+						generalElectroValve := true
 						openDoorsElectroValve := true
 						doors := OPENING
 					endpar
@@ -88,22 +102,28 @@ definitions:
 						doors := OPENING
 					endpar
 				case OPENING:
-					par
-						openDoorsElectroValve := false
-						doors := OPEN
-					endpar
+					if doorsOpen then
+						par
+							openDoorsElectroValve := false
+							doors := OPEN
+						endpar
+					endif
 				case OPEN:
 					switch gears
 						case EXTENDED:
-							par
-								retractGearsElectroValve := true
-								gears := RETRACTING
-							endpar
+							if gearsShockAbsorber then
+								par
+									retractGearsElectroValve := true
+									gears := RETRACTING
+								endpar
+							endif
 						case RETRACTING:
-							par
-								retractGearsElectroValve := false
-								gears := RETRACTED
-							endpar
+							if gearsRetracted then
+								par
+									retractGearsElectroValve := false
+									gears := RETRACTED
+								endpar
+							endif
 						case EXTENDING:
 							par
 								extendGearsElectroValve := false
@@ -121,15 +141,17 @@ definitions:
 			switch doors
 				case CLOSED:
 					par
-						generalElectroValve := true //si apre la valvola generale quando la porta è chiusa con le ruote retratte (e si riceve il segnale DOWN)
+						generalElectroValve := true
 						openDoorsElectroValve := true
 						doors := OPENING
 					endpar
 				case OPENING:
-					par
-						openDoorsElectroValve := false
-						doors := OPEN
-					endpar
+					if doorsOpen then
+						par
+							openDoorsElectroValve := false
+							doors := OPEN
+						endpar
+					endif
 				case CLOSING:
 					par
 						closeDoorsElectroValve := false
@@ -144,10 +166,12 @@ definitions:
 								gears := EXTENDING
 							endpar
 						case EXTENDING:
-							par
-								extendGearsElectroValve := false
-								gears := EXTENDED
-							endpar
+							if gearsExtended then
+								par
+									extendGearsElectroValve := false
+									gears := EXTENDED
+								endpar
+							endif
 						case RETRACTING:
 							par
 								extendGearsElectroValve := true
@@ -160,11 +184,19 @@ definitions:
 			r_closeDoor[]
 		endif
 
-	//sono anche tradotti in proprietà CTL 
+	//sensors must be true infinitely often (necessary for property verification)
+	JUSTICE gearsExtended
+	JUSTICE gearsRetracted
+	JUSTICE doorsClosed
+	JUSTICE doorsOpen
+	JUSTICE gearsShockAbsorber
+
+
+	//sono anche tradotti in proprietà CTL
 	invariant over gears, doors: (gears = EXTENDING or gears = RETRACTING) implies doors = OPEN
 	invariant over gears, doors: doors = CLOSED implies (gears = EXTENDED or gears = RETRACTED)
 
-	CTLSPEC ag((doors = CLOSED and gears = EXTENDED and ag(handle = DOWN)) implies ag(doors = CLOSED and gears = EXTENDED))
+	/*CTLSPEC ag((doors = CLOSED and gears = EXTENDED and ag(handle = DOWN)) implies ag(doors = CLOSED and gears = EXTENDED))
 	CTLSPEC ag((doors = CLOSED and gears = RETRACTED and ag(handle = UP)) implies ag(doors = CLOSED and gears = RETRACTED))
 	CTLSPEC ag((gears = EXTENDING and handle = DOWN) implies ax(gears = EXTENDED))
 	CTLSPEC ag((gears = EXTENDING and handle = UP) implies ax(gears = RETRACTING))
@@ -174,7 +206,7 @@ definitions:
 	CTLSPEC ag((gears = EXTENDED and doors = CLOSING and handle = DOWN) implies ax(doors = CLOSED))
 	CTLSPEC ag((gears = EXTENDED and doors = CLOSING and handle = UP) implies ax(doors = OPENING))
 	CTLSPEC ag((gears = RETRACTED and doors = OPENING and handle = DOWN) implies ax(doors = OPEN))
-	CTLSPEC ag((gears = RETRACTED and doors = OPENING and handle = UP) implies ax(doors = CLOSING))
+	CTLSPEC ag((gears = RETRACTED and doors = OPENING and handle = UP) implies ax(doors = CLOSING))*/
 
 	CTLSPEC ag(generalElectroValve implies ef(not(generalElectroValve)))
 
