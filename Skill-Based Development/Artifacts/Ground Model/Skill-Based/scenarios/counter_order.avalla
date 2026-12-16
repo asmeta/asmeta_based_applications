@@ -1,5 +1,5 @@
 scenario counter_order
-load ../LandingSet.asm
+load ../model/LandingSet.asm
 // Establish the retracted, doors-closed starting state.
 set handle := UP;
 step

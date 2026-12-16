@@ -1,5 +1,5 @@
 asm ThreeLandingSets
-import ../StandardLibrary
+import ../../../STDL/StandardLibrary
 signature:
  enum domain LandingSet = {FRONT | LEFT | RIGHT}
  enum domain Handle = {UP | DOWN}

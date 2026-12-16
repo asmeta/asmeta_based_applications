@@ -4,9 +4,9 @@
 
 asm LGS_SE
 
-import ../../STDL/StandardLibrary
-import ../../STDL/CTLLibrary
-import ../../STDL/LTLLibrary
+import ../../../STDL/StandardLibrary
+import ../../../STDL/CTLLibrary
+import ../../../STDL/LTLLibrary
 
 signature:
 	enum domain HandleStatus = {UP | DOWN}

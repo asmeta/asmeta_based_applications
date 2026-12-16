@@ -1,5 +1,5 @@
 scenario counter_order_gear
-load ../LandingSet.asm
+load ../model/LandingSet.asm
 // A counter-order while the gear is moving, then another in door motion.
 set handle := UP;
 step

@@ -1,5 +1,5 @@
 scenario outgoing
-load ../LandingSet.asm
+load ../model/LandingSet.asm
 // Reach the stated starting condition without changing controlled state.
 set handle := UP;
 step

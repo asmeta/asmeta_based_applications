@@ -1,5 +1,5 @@
 asm LandingSetMonitoring
-import ../StandardLibrary
+import ../../../STDL/StandardLibrary
 signature:
  enum domain SensorChannel = {SENSORONE | SENSORTWO | SENSORTHREE}
  enum domain Handle = {UP | DOWN}
