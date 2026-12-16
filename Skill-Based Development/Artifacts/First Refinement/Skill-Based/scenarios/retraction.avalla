@@ -1,35 +1,28 @@
 scenario retraction
-load ../model/LandingGear.asm
-set shockRelaxed := true;
-set hydraulicAvailable := true;
-set doorAdvance := true;
-set gearAdvance := true;
-check door = DOOR_CLOSED;
-check gear = GEAR_DOWN;
+load LandingSetRefined.asm
 set handle := UP;
+set onGround := false;
+check door = CLOSED and gear = EXTENDED;
 step
-check generalEV = true;
-check openEV = true;
+check generalEV and not openEV;
 step
-check door = DOOR_INTERMEDIATE;
+check openEV;
 step
-check door = DOOR_OPEN;
+check door = OPENING;
 step
-check retractEV = true;
-check extendEV = false;
+check door = OPEN;
 step
-check gear = GEAR_INTERMEDIATE;
+check retractEV;
 step
-check gear = GEAR_UP;
+check gear = RETRACTING;
 step
-check closeEV = true;
-check retractEV = false;
+check gear = RETRACTED and not retractEV;
 step
-check door = DOOR_INTERMEDIATE;
 step
-check door = DOOR_CLOSED;
+check closeEV;
 step
-check closeEV = false;
-check generalEV = true;
 step
-check generalEV = false;
+check door = CLOSED;
+step
+step
+check not generalEV;
