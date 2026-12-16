@@ -1,0 +1,36 @@
+scenario reversal
+load LandingSetMonitoring.asm
+set handle := UP;
+set onGround := false;
+set doorBlocked := false;
+set gearBlocked := false;
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+set handle := DOWN;
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+check closeEV = true and door = CLOSING;
+set handle := UP;
+step
+check openEV = true and closeEV = false;
+step
+check door = OPENING;

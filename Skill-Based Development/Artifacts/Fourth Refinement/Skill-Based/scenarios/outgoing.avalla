@@ -1,0 +1,41 @@
+scenario outgoing
+load LandingSetMonitoring.asm
+set handle := UP;
+set onGround := false;
+set doorBlocked := false;
+set gearBlocked := false;
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+check gear = RETRACTED;
+set handle := DOWN;
+step
+check generalEV = true;
+step
+check openEV = true;
+step
+step
+step
+check extendEV = true;
+step
+step
+check gear = EXTENDED;
+step
+step
+check closeEV = true;
+step
+step
+check door = CLOSED;
+step
+step
+check generalEV = false;

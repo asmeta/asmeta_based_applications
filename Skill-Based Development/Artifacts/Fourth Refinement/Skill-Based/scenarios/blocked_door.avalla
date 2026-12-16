@@ -1,0 +1,18 @@
+scenario blocked_door
+load LandingSetMonitoring.asm
+set handle := UP;
+set onGround := false;
+set doorBlocked := true;
+set gearBlocked := false;
+step
+step
+check anomaly = false;
+step
+step
+step
+step
+step
+step
+step
+step
+check anomaly = true;
