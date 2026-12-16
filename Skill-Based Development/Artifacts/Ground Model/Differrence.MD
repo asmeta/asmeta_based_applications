@@ -18,4 +18,5 @@ The manual model expresses safety, reachability, stability, and eventual-respons
 
 Both are abstract normal-operation models: they omit sensors, valves, cylinders, failures, emergency operation, and timing. The skill-based README makes these limits and other assumptions explicit, including that one modeled set does not represent synchronization among multiple landing sets.
 
-Sources: [manual model](</Users/andrea/Library/CloudStorage/Google Drive-andrea.bombarda@unibg.it/My Drive/Ricerca/LGS/Ground Model/Manual/model/LGS_GM.asm>), [skill-based model](</Users/andrea/Library/CloudStorage/Google Drive-andrea.bombarda@unibg.it/My Drive/Ricerca/LGS/Ground Model/Skill-Based/model/LandingSet.asm>), and [skill-based README](</Users/andrea/Library/CloudStorage/Google Drive-andrea.bombarda@unibg.it/My Drive/Ricerca/LGS/Ground Model/Skill-Based/README.md>).
+
+Both signatures declare **0 derived functions**; the counts exclude imported library functions. The manual model has four named rules including its main rule; the skill-based model has one.
