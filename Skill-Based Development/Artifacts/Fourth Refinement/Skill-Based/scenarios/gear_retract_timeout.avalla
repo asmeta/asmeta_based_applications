@@ -1,0 +1,22 @@
+scenario gear_retract_timeout
+load LandingSetHealth.asm
+set now := 0;
+set handle := UP;
+set onGround := false;
+set doorBlocked := false;
+set gearBlocked := false;
+step
+step
+step
+step
+step
+check retractEV;
+set gearBlocked := true;
+step
+check gear = EXTENDED and startRetract = 0;
+set now := 6;
+step
+check not anomaly;
+set now := 7;
+step
+check anomaly and gear = EXTENDED;

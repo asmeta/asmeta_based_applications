@@ -1,0 +1,26 @@
+scenario counter_order
+load LandingSetHealth.asm
+set now := 0;
+set handle := UP;
+set onGround := false;
+set doorBlocked := false;
+set gearBlocked := false;
+step
+step
+step
+step
+step
+step
+step
+step
+step
+check closeEV;
+step
+check door = CLOSING;
+set handle := DOWN;
+step
+check openEV and not closeEV;
+step
+check door = OPENING;
+step
+check door = OPEN and not anomaly;

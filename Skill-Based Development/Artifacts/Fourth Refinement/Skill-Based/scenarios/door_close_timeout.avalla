@@ -1,0 +1,23 @@
+scenario door_close_timeout
+load LandingSetHealth.asm
+set now := 0;
+set handle := UP;
+set onGround := false;
+set doorBlocked := false;
+set gearBlocked := false;
+step
+step
+step
+step
+step
+step
+step
+step
+step
+check closeEV;
+set doorBlocked := true;
+step
+check door = OPEN;
+set now := 7;
+step
+check anomaly;

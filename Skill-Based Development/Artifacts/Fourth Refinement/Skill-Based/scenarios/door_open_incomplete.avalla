@@ -1,0 +1,22 @@
+scenario door_open_incomplete
+load LandingSetHealth.asm
+set now := 0;
+set handle := UP;
+set onGround := false;
+set gearBlocked := false;
+set doorBlocked := false;
+step
+step
+step
+check door = OPENING and startOpen = 0 and not anomaly;
+set doorBlocked := true;
+set now := 6;
+step
+check not anomaly;
+set now := 7;
+step
+check anomaly and door = OPENING;
+set handle := DOWN;
+set now := 8;
+step
+check anomaly;

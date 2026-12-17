@@ -1,0 +1,36 @@
+scenario gear_extend_incomplete
+load LandingSetHealth.asm
+set now := 0;
+set handle := UP;
+set onGround := false;
+set doorBlocked := false;
+set gearBlocked := false;
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+step
+set handle := DOWN;
+step
+step
+step
+step
+step
+check extendEV;
+step
+check gear = EXTENDING;
+set gearBlocked := true;
+set now := 7;
+step
+check not anomaly;
+set now := 10;
+step
+check anomaly;

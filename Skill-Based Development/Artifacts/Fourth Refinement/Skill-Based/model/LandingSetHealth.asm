@@ -1,23 +1,28 @@
-asm LandingSetMonitoring
-import ../../../STDL/StandardLibrary
+asm LandingSetHealth
+import ../StandardLibrary
 signature:
  enum domain SensorChannel = {SENSORONE | SENSORTWO | SENSORTHREE}
  enum domain Handle = {UP | DOWN}
  enum domain Door = {CLOSED | OPENING | OPEN | CLOSING}
  enum domain Gear = {EXTENDED | EXTENDING | RETRACTED | RETRACTING}
  enum domain Phase = {IDLE | START | OPEN_DOOR | MOVE_GEAR | STOP_GEAR | CLOSE_DOOR | STOP_GENERAL}
- monitored handle: Handle
- monitored onGround: Boolean
+ monitored now: Integer
  monitored doorBlocked: Boolean
  monitored gearBlocked: Boolean
- controlled openTime: Integer
- controlled closeTime: Integer
- controlled retractTime: Integer
- controlled extendTime: Integer
- controlled anomaly: Boolean
+ monitored handle: Handle
+ monitored onGround: Boolean
  controlled door: Door
  controlled gear: Gear
  controlled phase: Phase
+ controlled anomaly: Boolean
+ controlled prevOpen: Boolean
+ controlled prevClose: Boolean
+ controlled prevExtend: Boolean
+ controlled prevRetract: Boolean
+ controlled startOpen: Integer
+ controlled startClose: Integer
+ controlled startExtend: Integer
+ controlled startRetract: Integer
  derived generalEV: Boolean
  derived openEV: Boolean
  derived closeEV: Boolean
@@ -47,47 +52,63 @@ signature:
  function retractEV = phase = MOVE_GEAR and handle = UP and not onGround and (gear = EXTENDED or gear = RETRACTING or gear = EXTENDING)
  function doorCylinder = door
  function gearCylinder = gear
- main rule r_Main =
- par
- if openEV then openTime := openTime + 1 else openTime := 0 endif
- if closeEV then closeTime := closeTime + 1 else closeTime := 0 endif
- if retractEV then retractTime := retractTime + 1 else retractTime := 0 endif
- if extendEV then extendTime := extendTime + 1 else extendTime := 0 endif
- if (openEV and openTime >= 7 and (doorClosedSensor(SENSORONE) or not doorOpenSensor(SENSORONE))) or (closeEV and closeTime >= 7 and (doorOpenSensor(SENSORONE) or not doorClosedSensor(SENSORONE))) or (retractEV and ((retractTime >= 7 and gearExtendedSensor(SENSORONE)) or (retractTime >= 10 and not gearRetractedSensor(SENSORONE)))) or (extendEV and ((extendTime >= 7 and gearRetractedSensor(SENSORONE)) or (extendTime >= 10 and not gearExtendedSensor(SENSORONE)))) then anomaly := true endif
+ rule r_Controller =
  switch phase
  case IDLE:
   if (handle = UP and gear = EXTENDED) or (handle = DOWN and gear = RETRACTED) then phase := START endif
  case START: phase := OPEN_DOOR
  case OPEN_DOOR:
-  if doorBlocked then skip else if door = CLOSED or door = CLOSING then door := OPENING
-  else if door = OPENING then door := OPEN
+  if door = CLOSED or door = CLOSING then if not doorBlocked then door := OPENING endif
+  else if door = OPENING then if not doorBlocked then door := OPEN endif
   else if door = OPEN then
    if (handle = UP and gear != RETRACTED and not onGround) or (handle = DOWN and gear != EXTENDED) then phase := MOVE_GEAR
    else phase := STOP_GEAR endif
-  endif endif endif endif
+  endif endif endif
  case MOVE_GEAR:
   if handle = UP and not onGround then
    if gear = RETRACTED then phase := STOP_GEAR
-   else if gearBlocked then skip else if gear = RETRACTING then gear := RETRACTED else gear := RETRACTING endif endif endif
+   else if gear = RETRACTING then if not gearBlocked then gear := RETRACTED endif else if not gearBlocked then gear := RETRACTING endif endif endif
   else if handle = DOWN then
    if gear = EXTENDED then phase := STOP_GEAR
-   else if gearBlocked then skip else if gear = EXTENDING then gear := EXTENDED else gear := EXTENDING endif endif endif
+   else if gear = EXTENDING then if not gearBlocked then gear := EXTENDED endif else if not gearBlocked then gear := EXTENDING endif endif endif
   else if gear = EXTENDED or gear = RETRACTED then phase := STOP_GEAR endif endif endif
  case STOP_GEAR:
   if (handle = UP and gear != RETRACTED and not onGround) or (handle = DOWN and gear != EXTENDED) then phase := MOVE_GEAR else phase := CLOSE_DOOR endif
  case CLOSE_DOOR:
   if (handle = UP and gear != RETRACTED and not onGround) or (handle = DOWN and gear != EXTENDED) then phase := OPEN_DOOR
-  else if doorBlocked then skip else if door = OPEN then door := CLOSING else if door = CLOSING then door := CLOSED else phase := STOP_GENERAL endif endif endif endif
+  else if door = OPEN then if not doorBlocked then door := CLOSING endif else if door = CLOSING then if not doorBlocked then door := CLOSED endif else phase := STOP_GENERAL endif endif endif
  case STOP_GENERAL:
   if (handle = UP and gear != RETRACTED and not onGround) or (handle = DOWN and gear != EXTENDED) then phase := OPEN_DOOR else phase := IDLE endif
  endswitch
+ main rule r_Main =
+ par
+  r_Controller[]
+  prevOpen := openEV
+  prevClose := closeEV
+  prevExtend := extendEV
+  prevRetract := retractEV
+  if openEV and not prevOpen then startOpen := now endif
+  if closeEV and not prevClose then startClose := now endif
+  if extendEV and not prevExtend then startExtend := now endif
+  if retractEV and not prevRetract then startRetract := now endif
+  if (openEV and prevOpen and now - startOpen >= 7 and (doorClosedSensor(SENSORONE) or not doorOpenSensor(SENSORONE))) or
+     (closeEV and prevClose and now - startClose >= 7 and (doorOpenSensor(SENSORONE) or not doorClosedSensor(SENSORONE))) or
+     (retractEV and prevRetract and ((now - startRetract >= 7 and gearExtendedSensor(SENSORONE)) or (now - startRetract >= 10 and not gearRetractedSensor(SENSORONE)))) or
+     (extendEV and prevExtend and ((now - startExtend >= 7 and gearRetractedSensor(SENSORONE)) or (now - startExtend >= 10 and not gearExtendedSensor(SENSORONE)))) then
+   anomaly := true
+  endif
  endpar
  default init s0:
- function openTime = 0
- function closeTime = 0
- function retractTime = 0
- function extendTime = 0
- function anomaly = false
  function door = CLOSED
  function gear = EXTENDED
  function phase = IDLE
+
+ function anomaly = false
+ function prevOpen = false
+ function prevClose = false
+ function prevExtend = false
+ function prevRetract = false
+ function startOpen = 0
+ function startClose = 0
+ function startExtend = 0
+ function startRetract = 0

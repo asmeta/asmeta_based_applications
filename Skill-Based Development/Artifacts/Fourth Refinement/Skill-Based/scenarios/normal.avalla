@@ -1,0 +1,46 @@
+scenario normal
+load LandingSetHealth.asm
+set now := 0;
+set handle := UP;
+set onGround := false;
+set doorBlocked := false;
+set gearBlocked := false;
+check door = CLOSED and gear = EXTENDED and not anomaly;
+step
+step
+check openEV and generalEV;
+step
+check door = OPENING and not doorClosedSensor(SENSORONE) and not doorOpenSensor(SENSORTWO);
+step
+check door = OPEN and doorOpenSensor(SENSORTHREE);
+step
+check retractEV;
+step
+check gear = RETRACTING and not gearExtendedSensor(SENSORONE);
+step
+check gear = RETRACTED and gearRetractedSensor(SENSORTWO);
+step
+step
+check closeEV;
+step
+step
+step
+step
+check phase = IDLE and door = CLOSED and not anomaly;
+set handle := DOWN;
+step
+step
+step
+step
+step
+check extendEV;
+step
+step
+check gear = EXTENDED;
+step
+step
+step
+step
+step
+step
+check door = CLOSED and phase = IDLE and not anomaly;

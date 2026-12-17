@@ -1,0 +1,21 @@
+scenario door_open_timeout
+load LandingSetHealth.asm
+set now := 0;
+set handle := UP;
+set onGround := false;
+set gearBlocked := false;
+set doorBlocked := true;
+step
+step
+step
+check door = CLOSED and startOpen = 0 and not anomaly;
+set now := 6;
+step
+check not anomaly;
+set now := 7;
+step
+check anomaly and door = CLOSED;
+set handle := DOWN;
+set now := 8;
+step
+check anomaly;

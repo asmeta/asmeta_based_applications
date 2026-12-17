@@ -1,5 +1,6 @@
-scenario reversal
-load ../model/LandingSetMonitoring.asm
+scenario gear_extend_timeout
+load LandingSetHealth.asm
+set now := 0;
 set handle := UP;
 set onGround := false;
 set doorBlocked := false;
@@ -23,14 +24,10 @@ step
 step
 step
 step
+check extendEV;
+set gearBlocked := true;
 step
+check gear = RETRACTED;
+set now := 7;
 step
-step
-step
-step
-check closeEV = true and door = CLOSING;
-set handle := UP;
-step
-check openEV = true and closeEV = false;
-step
-check door = OPENING;
+check anomaly;
