@@ -1,5 +1,5 @@
 [$asmeta-specification](/Users/andrea/.codex/skills/asmeta-specification/SKILL.md) Consider the attached requirement document for the Landing Gear System.
-Model one landing set at an abstract level with ASMETA by considering the doors and the gears and how their status changes, electro-valves and cylinders, representing their relationship with door and gear operation.
+Model the three landing sets with ASMETA by considering the doors and the gears and how their status changes, electro-valves and cylinders, representing their relationship with door and gear operation.
 Model also the sensors and consider the health monitoring system (limiting to doors motion monitoring and the gears motion monitoring).
 Consider this new model a refinement of the previous LGS version.
 If the requirement document contains scenarios which could be applied to the limited subset of the system you are modeling, generate AVALLA scenarios for them.
